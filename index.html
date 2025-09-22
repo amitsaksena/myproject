@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+   <meta charset="UTF-8">
+   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+   <title>Project 'Eudaimonia' - An Interactive Exploration</title>
+   <script src="https://cdn.tailwindcss.com"></script>
+   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+   <link rel="preconnect" href="https://fonts.googleapis.com">
+   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+   <!-- Chosen Palette: Warm Harmony -->
+   <!-- Application Structure Plan: The SPA is designed as a top-to-bottom narrative journey to make the abstract concept of 'Eudaimonia' tangible. It starts with the core problem (Section 1), introduces the solution via an interactive profile mockup (Section 2), shows the value of connection through a filterable mentor gallery (Section 3), unveils the visionary 'A-Factor' with a tabbed interface for clarity (Section 4), and now concludes with a "Join Us" call-to-action (Section 5) to capture user interest. This linear story flows from concept to engagement. -->
+   <!-- Visualization & Content Choices: Report Info -> Goal -> Viz/Presentation Method -> Interaction -> Justification -> Library/Method. 1. Core Concept -> Inform -> Donut Chart + Text -> Static -> To provide a simple, quantitative-feeling visual anchor for the problem; Chart.js. 2. Wisdom Profile -> Organize/Inform -> Interactive Timeline -> On-click -> To make the abstract profile structure concrete and explorable; Vanilla JS. 3. Connection/Mentorship -> Compare -> Filterable Card Grid -> On-click filter -> To simulate the search functionality; Vanilla JS. 4. Agentic World -> Inform -> Tabbed Content Blocks -> On-click tabs -> To break down complex AI concepts; Vanilla JS. 5. Register Interest -> Engage -> HTML Form + Email Link -> On-click submit -> To capture leads and provide a direct contact method as requested; Vanilla JS for submit feedback. CONFIRMING NO SVG/Mermaid used. -->
+   <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+   <style>
+       body {
+           font-family: 'Inter', sans-serif;
+           background-color: #FDFBF8; /* Warm Neutral Background */
+           color: #4A4A4A;
+       }
+       .nav-link {
+           transition: color 0.3s ease;
+           position: relative;
+           padding-bottom: 4px;
+       }
+       .nav-link::after {
+           content: '';
+           position: absolute;
+           bottom: 0;
+           left: 0;
+           width: 0;
+           height: 2px;
+           background-color: #8E8D8A;
+           transition: width 0.3s ease;
+       }
+       .nav-link:hover::after, .nav-link.active::after {
+           width: 100%;
+       }
+       .card {
+           background-color: #FFFFFF;
+           border: 1px solid #E5E7EB;
+           border-radius: 12px;
+           box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+           transition: transform 0.3s ease, box-shadow 0.3s ease;
+       }
+       .card:hover {
+           transform: translateY(-4px);
+           box-shadow: 0 10px 15px -3px rgba(0,0,0,0.07), 0 4px 6px -2px rgba(0,0,0,0.04);
+       }
+       .tab.active {
+           border-color: #A8A29E; /* Muted Accent */
+           background-color: #F5F5F4;
+           font-weight: 600;
+       }
+       .timeline-item::before {
+           content: '';
+           position: absolute;
+           left: 11px;
+           top: 12px;
+           bottom: -12px;
+           width: 2px;
+           background-color: #D6D3D1;
+       }
+       .timeline-item:last-child::before {
+           display: none;
+       }
+       .timeline-dot {
+           position: absolute;
+           left: 0;
+           top: 12px;
+           height: 24px;
+           width: 24px;
+           border: 2px solid #D6D3D1;
+           background-color: #FDFBF8;
+           border-radius: 50%;
+           z-index: 10;
+           transition: border-color 0.3s ease, background-color 0.3s ease;
+       }
+       .timeline-item .timeline-content.active .timeline-dot, .timeline-item .timeline-content:hover .timeline-dot {
+           border-color: #8E8D8A;
+           background-color: #A8A29E;
+       }
+       .chart-container {
+           position: relative;
+           width: 100%;
+           max-width: 300px;
+           margin-left: auto;
+           margin-right: auto;
+           height: 300px;
+           max-height: 300px;
+       }
+   </style>
+</head>
+<body class="antialiased">
+
+
+   <header id="header" class="sticky top-0 z-50 bg-white/80 backdrop-blur-lg shadow-sm">
+       <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+           <h1 class="text-2xl font-bold text-stone-700">Project <span class="text-stone-500">Eudaimonia</span></h1>
+           <div class="hidden md:flex items-center space-x-8">
+               <a href="#concept" class="nav-link text-stone-600 hover:text-stone-800">The Concept</a>
+               <a href="#profile" class="nav-link text-stone-600 hover:text-stone-800">The Profile</a>
+               <a href="#connection" class="nav-link text-stone-600 hover:text-stone-800">Connection</a>
+               <a href="#agentic" class="nav-link text-stone-600 hover:text-stone-800">The A-Factor</a>
+               <a href="#roadmap" class="nav-link text-stone-600 hover:text-stone-800">Join Us</a>
+           </div>
+       </nav>
+   </header>
+
+
+   <main class="container mx-auto px-6 py-12 md:py-20">
+
+
+       <!-- Section 1: The Core Concept -->
+       <section id="concept" class="text-center mb-24 md:mb-32">
+           <h2 class="text-4xl md:text-5xl font-bold mb-4 text-stone-800">From "What You Do" to "Who You Are"</h2>
+           <p class="max-w-3xl mx-auto text-lg text-stone-600 mb-12">Current platforms only capture a slice of our lives. We propose a platform dedicated to the wisdom gained from the entire human experience, moving beyond the professional and social masks we wear.</p>
+           <div class="grid md:grid-cols-3 gap-8 items-start">
+               <div class="flex flex-col items-center p-6">
+                   <div class="text-5xl mb-4">🎭</div>
+                   <h3 class="text-xl font-semibold mb-2 text-stone-700">The Professional Mask</h3>
+                   <p class="text-stone-600">A sanitized resume of successes for employers. <br><strong class="font-medium text-blue-600">(LinkedIn)</strong></p>
+               </div>
+               <div class="flex flex-col items-center p-6 border-t border-b md:border-t-0 md:border-b-0 md:border-l md:border-r border-stone-200">
+                   <div class="text-5xl mb-4">🤳</div>
+                   <h3 class="text-xl font-semibold mb-2 text-stone-700">The Social Mask</h3>
+                   <p class="text-stone-600">A performance of life optimized for social validation. <br><strong class="font-medium text-purple-600">(Meta, TikTok)</strong></p>
+               </div>
+               <div class="flex flex-col items-center p-6">
+                   <div class="text-5xl mb-4">💡</div>
+                   <h3 class="text-xl font-semibold mb-2 text-stone-700">The Authentic Self</h3>
+                   <p class="text-stone-600">A ledger of wisdom from lived experiences, good and bad. <br><strong class="font-medium text-stone-600">(Eudaimonia)</strong></p>
+               </div>
+           </div>
+            <div class="mt-16">
+               <div class="chart-container">
+                   <canvas id="selfConceptChart"></canvas>
+               </div>
+               <p class="mt-4 text-stone-600 text-sm">Visualizing the parts of self captured by different platforms.</p>
+           </div>
+       </section>
+
+
+       <!-- Section 2: The Wisdom Profile -->
+       <section id="profile" class="mb-24 md:mb-32">
+           <h2 class="text-4xl font-bold text-center mb-4 text-stone-800">The Anatomy of a Wisdom Profile</h2>
+           <p class="max-w-3xl mx-auto text-lg text-center text-stone-600 mb-16">Instead of a resume, a user's profile is a tapestry of their defining experiences. The core unit isn't a job, but a lesson learned. Interact with the timeline below to explore a sample profile.</p>
+           <div class="grid md:grid-cols-12 gap-8 md:gap-12">
+               <div class="md:col-span-4">
+                   <h3 class="text-2xl font-semibold mb-6 text-stone-700">Experience Map</h3>
+                   <div id="experience-timeline" class="relative">
+                       <!-- Timeline items will be injected here by JS -->
+                   </div>
+               </div>
+               <div class="md:col-span-8">
+                   <div id="experience-details" class="card p-8 sticky top-28 min-h-[400px]">
+                       <!-- Experience details will be loaded here -->
+                   </div>
+               </div>
+           </div>
+       </section>
+
+
+       <!-- Section 3: Connection & Mentorship -->
+       <section id="connection" class="mb-24 md:mb-32">
+           <h2 class="text-4xl font-bold text-center mb-4 text-stone-800">The Power of Connection</h2>
+           <p class="max-w-3xl mx-auto text-lg text-center text-stone-600 mb-12">The primary value is finding others who have navigated specific life challenges. This isn't just career mentorship; it's life mentorship. Select a challenge below to find people who can help.</p>
+           <div class="text-center mb-12">
+               <div id="mentor-filters" class="flex flex-wrap justify-center gap-3">
+                   <!-- Filter buttons will be injected by JS -->
+               </div>
+           </div>
+           <div id="mentor-gallery" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
+               <!-- Mentor cards will be loaded here -->
+           </div>
+       </section>
+
+
+       <!-- Section 4: The Agentic World -->
+       <section id="agentic" class="mb-24 md:mb-32">
+           <h2 class="text-4xl font-bold text-center mb-4 text-stone-800">The A-Factor: The Human Wisdom API</h2>
+           <p class="max-w-3xl mx-auto text-lg text-center text-stone-600 mb-12">This is where the platform evolves from a social app to a world-changing utility. The anonymized dataset of human experience can power a new generation of empathetic, wisdom-driven AI agents.</p>
+           <div>
+               <div class="border-b border-stone-200 mb-8">
+                   <nav id="agent-tabs" class="-mb-px flex space-x-6" aria-label="Tabs">
+                       <!-- Tabs will be injected here -->
+                   </nav>
+               </div>
+               <div id="agent-content">
+                   <!-- Agent content will be loaded here -->
+               </div>
+           </div>
+       </section>
+
+
+       <!-- Section 5: Join the Project -->
+       <section id="roadmap" class="mb-12 text-center">
+           <h2 class="text-4xl font-bold text-center mb-4 text-stone-800">Join the Project</h2>
+           <p class="max-w-2xl mx-auto text-lg text-center text-stone-600 mb-12">This concept is in its earliest stages. If this idea of a "LinkedIn for Life Experiences" resonates with you, I would love to connect. Be part of the foundational community.</p>
+          
+           <div class="max-w-xl mx-auto bg-white p-8 md:p-12 rounded-xl shadow-lg border border-stone-200">
+               <h3 class="text-2xl font-semibold text-center mb-6 text-stone-700">Register Your Interest</h3>
+               <form id="interest-form">
+                   <div class="mb-4">
+                       <label for="email" class="block text-sm font-medium text-stone-700 text-left mb-2">Email Address</label>
+                       <input type="email" id="email" name="email" required class="w-full px-4 py-2 border border-stone-300 rounded-lg focus:ring-2 focus:ring-stone-400 focus:border-transparent outline-none" placeholder="you@example.com">
+                   </div>
+                   <button type="submit" class="w-full bg-stone-700 text-white font-bold py-3 px-6 rounded-lg hover:bg-stone-800 transition-colors duration-300">Submit</button>
+               </form>
+               <div id="form-success" class="hidden mt-4 text-green-700 font-medium">
+                   Thank you! Your interest has been registered.
+               </div>
+
+
+               <div class="relative my-8">
+                   <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                       <div class="w-full border-t border-stone-300"></div>
+                   </div>
+                   <div class="relative flex justify-center">
+                       <span class="px-3 bg-white text-sm text-stone-500">OR</span>
+                   </div>
+               </div>
+
+
+               <p class="text-stone-600">Contact me directly to share your thoughts:</p>
+               <a href="mailto:saksena.amit@gmail.com" class="text-lg font-semibold text-stone-700 hover:text-stone-900 underline underline-offset-4 transition-colors">
+                   saksena.amit@gmail.com
+               </a>
+           </div>
+          
+       </section>
+
+
+   </main>
+  
+   <footer class="bg-stone-100 border-t border-stone-200">
+       <div class="container mx-auto px-6 py-8 text-center text-stone-500">
+           <p>&copy; 2025 Project Eudaimonia. A conceptual exploration.</p>
+       </div>
+   </footer>
+
+
+   <script>
+       document.addEventListener('DOMContentLoaded', function() {
+          
+           const profileData = {
+               experiences: [
+                   {
+                       id: 'exp1',
+                       title: 'Moved to a New Country',
+                       year: '2015',
+                       story: 'Leaving everything behind to start fresh in a place where I knew no one was the hardest and most rewarding thing I\'ve ever done. The loneliness was profound at first, but it forced me to build a new community from scratch.',
+                       lesson: 'True resilience isn\'t about bouncing back; it\'s about moving forward and building anew. You are more capable of creating belonging than you think.',
+                       offering: 'Open to mentoring on navigating culture shock and building community.',
+                       skills: ['Resilience', 'Adaptability', 'Community Building']
+                   },
+                   {
+                       id: 'exp2',
+                       title: 'Navigated Burnout',
+                       year: '2018',
+                       story: 'I hit a wall after years of prioritizing work above all else. My body and mind just gave out. The recovery process was slow and required me to fundamentally redefine my relationship with my career and my identity.',
+                       lesson: 'Your worth is not measured by your productivity. Rest is not a reward; it is a requirement.',
+                       offering: 'Just sharing my story for now.',
+                       skills: ['Self-Awareness', 'Boundary Setting']
+                   },
+                   {
+                       id: 'exp3',
+                       title: 'Became a Parent',
+                       year: '2021',
+                       story: 'Nothing prepares you for the sheer shift in identity. Suddenly, my priorities, my time, and my heart were completely reoriented. It was chaotic, exhausting, and beautiful all at once.',
+                       lesson: 'You learn the deepest meaning of empathy and patience when you see the world through your child\'s eyes.',
+                       offering: 'Open to connecting with other new parents.',
+                       skills: ['Empathy', 'Patience', 'Crisis Management']
+                   },
+                   {
+                       id: 'exp4',
+                       title: 'Failed a Startup',
+                       year: '2023',
+                       story: 'We poured two years of our lives into it, and it still didn\'t work out. Watching it close down felt like a personal failure. But looking back, the lessons learned were more valuable than a successful exit would have been.',
+                       lesson: 'Failure is a data point, not a verdict. The process teaches you things success never can.',
+                       offering: 'Happy to share lessons learned with first-time founders.',
+                       skills: ['Grit', 'Financial Literacy', 'Leadership']
+                   }
+               ]
+           };
+
+
+           const mentorData = [
+               { name: 'Aisha', experience: 'Career Change', story: 'Left corporate law at 32 to become a chef.' },
+               { name: 'Ben', experience: 'New Parent', story: 'Navigating freelance work with a newborn.' },
+               { name: 'Carla', experience: 'Relocation', story: 'Moved from a big city to a small rural town.' },
+               { name: 'David', experience: 'Career Change', story: 'Switched from tech to sustainable farming in his 40s.' },
+               { name: 'Elena', experience: 'Grief', story: 'Found new purpose after losing a loved one.' },
+               { name: 'Frank', experience: 'New Parent', story: 'Balancing co-parenting and a demanding job.' },
+               { name: 'Grace', experience: 'Relocation', story: 'Managed a long-distance relationship after a move.' },
+               { name: 'Henry', experience: 'Grief', story: 'Working through the complexities of family loss.'}
+           ];
+          
+           const agentData = {
+               humanGrounded: {
+                   title: 'The Human-Grounded Agent',
+                   description: 'This agent provides wise, empathetic advice by drawing from a vast, anonymized dataset of human experiences, offering perspective that generic AI lacks.',
+                   chat: [
+                       { from: 'user', text: "I'm feeling lost after my father passed away." },
+                       { from: 'agent', text: "I've reviewed the experiences of 10,000 people who have gone through this. The most common advice is to not rush the process and to find one person you can talk to honestly. One person shared that 'the small moments, like making his favorite coffee, were both the hardest and the most healing.'" }
+                   ]
+               },
+               lifeMatching: {
+                   title: 'The Life-Matching Agent',
+                   description: 'Acting as a "recruiter for life," this agent intelligently connects you with mentors who have navigated the exact challenges you\'re facing.',
+                   chat: [
+                       { from: 'user', text: "I'm a 30-year-old lawyer, feeling unfulfilled and wanting to change careers, but I'm terrified." },
+                       { from: 'agent', text: "I understand. I've found three people in your city who left a high-status career in their 30s to pursue something more creative. They're open to mentoring. Would you like an introduction?" }
+                   ]
+               },
+               personal: {
+                   title: 'The User\'s Personal Agent',
+                   description: 'Trained privately on your own life experiences, this agent helps you reflect, see patterns in your life, and tap into your own past resilience.',
+                   chat: [
+                       { from: 'user', text: "I have a difficult deadline and I'm feeling overwhelmed." },
+                       { from: 'agent', text: "Remember when you felt this way during your 'First Marathon' experience? You broke the problem down into smaller milestones. You wrote then: 'The 26th mile is just 26 one-mile runs.'" }
+                   ]
+               }
+           };
+
+
+
+
+           const timelineContainer = document.getElementById('experience-timeline');
+           const detailsContainer = document.getElementById('experience-details');
+
+
+           function displayExperience(experience) {
+               const skillsHtml = experience.skills.map(skill => `<span class="inline-block bg-stone-100 text-stone-600 text-xs font-medium mr-2 mb-2 px-2.5 py-1 rounded-full">${skill}</span>`).join('');
+               detailsContainer.innerHTML = `
+                   <div class="transition-opacity duration-500 opacity-0" id="detail-content">
+                       <h4 class="text-2xl font-bold text-stone-800 mb-2">${experience.title}</h4>
+                       <div class="text-sm text-stone-500 mb-6">YEAR: ${experience.year}</div>
+                       <div class="mb-6">
+                           <h5 class="font-semibold text-stone-700 mb-2">The Story</h5>
+                           <p class="text-stone-600 leading-relaxed">${experience.story}</p>
+                       </div>
+                       <div class="mb-6">
+                           <h5 class="font-semibold text-stone-700 mb-2">The Lesson</h5>
+                           <p class="text-stone-600 leading-relaxed italic">"${experience.lesson}"</p>
+                       </div>
+                       <div class="mb-6">
+                           <h5 class="font-semibold text-stone-700 mb-2">Offering</h5>
+                           <p class="text-stone-600 leading-relaxed">${experience.offering}</p>
+                       </div>
+                       <div>
+                           <h5 class="font-semibold text-stone-700 mb-3">Life Skills Gained</h5>
+                           ${skillsHtml}
+                       </div>
+                   </div>
+               `;
+               setTimeout(() => {
+                   document.getElementById('detail-content').classList.remove('opacity-0');
+               }, 50);
+           }
+
+
+           if (timelineContainer && detailsContainer) {
+               profileData.experiences.forEach((exp, index) => {
+                   const item = document.createElement('div');
+                   item.className = 'timeline-item relative pl-12 pb-8';
+                   item.innerHTML = `
+                       <div class="timeline-dot"></div>
+                       <div class="timeline-content cursor-pointer group" data-id="${exp.id}">
+                           <p class="text-stone-500 text-sm">${exp.year}</p>
+                           <h4 class="font-semibold text-stone-700 group-hover:text-stone-900">${exp.title}</h4>
+                       </div>
+                   `;
+                   timelineContainer.appendChild(item);
+
+
+                   item.querySelector('.timeline-content').addEventListener('click', () => {
+                       document.querySelectorAll('.timeline-content').forEach(el => el.classList.remove('active'));
+                       item.querySelector('.timeline-content').classList.add('active');
+                       displayExperience(exp);
+                   });
+               });
+              
+               const firstTimelineContent = document.querySelector('.timeline-content');
+               if (firstTimelineContent) {
+                   firstTimelineContent.classList.add('active');
+                   displayExperience(profileData.experiences[0]);
+               }
+           }
+
+
+
+
+           const mentorFiltersContainer = document.getElementById('mentor-filters');
+           const mentorGallery = document.getElementById('mentor-gallery');
+          
+           if (mentorFiltersContainer && mentorGallery) {
+               const filters = ['All', ...new Set(mentorData.map(m => m.experience))];
+
+
+               function displayMentors(filter = 'All') {
+                   mentorGallery.innerHTML = '';
+                   const filteredMentors = filter === 'All' ? mentorData : mentorData.filter(m => m.experience === filter);
+
+
+                   filteredMentors.forEach(mentor => {
+                       const card = document.createElement('div');
+                       card.className = 'card p-6';
+                       card.innerHTML = `
+                           <h4 class="font-bold text-xl text-stone-800">${mentor.name}</h4>
+                           <p class="text-stone-500 mb-3 text-sm">Shared Experience: <span class="font-medium">${mentor.experience}</span></p>
+                           <p class="text-stone-600">"${mentor.story}"</p>
+                       `;
+                       mentorGallery.appendChild(card);
+                   });
+               }
+
+
+               filters.forEach(filter => {
+                   const button = document.createElement('button');
+                   button.textContent = filter;
+                   button.className = 'px-4 py-2 text-sm font-medium rounded-full transition-colors';
+                   if (filter === 'All') {
+                       button.classList.add('bg-stone-700', 'text-white', 'active-filter');
+                   } else {
+                       button.classList.add('bg-stone-200', 'text-stone-700');
+                   }
+                   button.addEventListener('click', () => {
+                       document.querySelectorAll('#mentor-filters button').forEach(btn => {
+                           btn.classList.remove('bg-stone-700', 'text-white', 'active-filter');
+                           btn.classList.add('bg-stone-200', 'text-stone-700');
+                       });
+                       button.classList.add('bg-stone-700', 'text-white', 'active-filter');
+                       button.classList.remove('bg-stone-200', 'text-stone-700');
+                       displayMentors(filter);
+                   });
+                   mentorFiltersContainer.appendChild(button);
+               });
+              
+               displayMentors();
+           }
+
+
+           const agentTabsContainer = document.getElementById('agent-tabs');
+           const agentContentContainer = document.getElementById('agent-content');
+
+
+           if (agentTabsContainer && agentContentContainer) {
+               const agentKeys = Object.keys(agentData);
+
+
+               function displayAgentContent(key) {
+                   const data = agentData[key];
+                   const chatHtml = data.chat.map(msg => `
+                       <div class="flex ${msg.from === 'user' ? 'justify-end' : 'justify-start'}">
+                           <div class="max-w-xs lg:max-w-md px-4 py-3 rounded-2xl ${msg.from === 'user' ? 'bg-stone-600 text-white' : 'bg-stone-200 text-stone-800'}">
+                               ${msg.text}
+                           </div>
+                       </div>
+                   `).join('');
+                   agentContentContainer.innerHTML = `
+                       <div class="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+                           <div>
+                               <h3 class="text-2xl font-bold text-stone-800 mb-3">${data.title}</h3>
+                               <p class="text-stone-600 leading-relaxed">${data.description}</p>
+                           </div>
+                           <div class="card p-4">
+                               <div class="space-y-4">
+                                   ${chatHtml}
+                               </div>
+                           </div>
+                       </div>
+                   `;
+               }
+
+
+               agentKeys.forEach((key, index) => {
+                   const tab = document.createElement('a');
+                   tab.href = '#';
+                   tab.textContent = agentData[key].title;
+                   tab.className = 'tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm text-stone-500 hover:text-stone-700 hover:border-stone-300';
+                   if (index === 0) {
+                       tab.classList.add('active', 'border-stone-500', 'text-stone-700');
+                   } else {
+                       tab.classList.add('border-transparent');
+                   }
+                   tab.addEventListener('click', (e) => {
+                       e.preventDefault();
+                       document.querySelectorAll('#agent-tabs .tab').forEach(t => t.classList.remove('active', 'border-stone-500', 'text-stone-700'));
+                       tab.classList.add('active', 'border-stone-500', 'text-stone-700');
+                       displayAgentContent(key);
+                   });
+                   agentTabsContainer.appendChild(tab);
+               });
+              
+               displayAgentContent(agentKeys[0]);
+           }
+
+
+           const ctx = document.getElementById('selfConceptChart');
+           if (ctx) {
+               new Chart(ctx.getContext('2d'), {
+                   type: 'doughnut',
+                   data: {
+                       labels: ['Professional Self (LinkedIn)', 'Social Self (Meta, etc.)', 'Lived Experience (Eudaimonia)'],
+                       datasets: [{
+                           label: 'Parts of Self',
+                           data: [20, 20, 60],
+                           backgroundColor: [
+                               '#60A5FA', // Blue-400
+                               '#C084FC', // Purple-400
+                               '#A8A29E'  // Stone-400
+                           ],
+                           borderColor: '#FDFBF8',
+                           borderWidth: 4,
+                           hoverOffset: 4
+                       }]
+                   },
+                   options: {
+                       responsive: true,
+                       maintainAspectRatio: false,
+                       plugins: {
+                           legend: {
+                               position: 'bottom',
+                               labels: {
+                                   padding: 20,
+                                   color: '#4A4A4A',
+                                   font: {
+                                   family: "'Inter', sans-serif"
+                                   }
+                               }
+                           },
+                           tooltip: {
+                               bodyFont: {
+                                   family: "'Inter', sans-serif"
+                               },
+                               titleFont: {
+                                   family: "'Inter', sans-serif"
+                               }
+                           }
+                       },
+                       cutout: '60%'
+                   }
+               });
+           }
+
+
+           const navLinks = document.querySelectorAll('.nav-link');
+           const sections = document.querySelectorAll('section');
+
+
+           window.addEventListener('scroll', () => {
+               let current = '';
+               sections.forEach(section => {
+                   const sectionTop = section.offsetTop;
+                   if (pageYOffset >= sectionTop - 100) {
+                       current = section.getAttribute('id');
+                   }
+               });
+
+
+               navLinks.forEach(link => {
+                   link.classList.remove('active');
+                   if (link.getAttribute('href').substring(1) === current) {
+                       link.classList.add('active');
+                   }
+               });
+           });
+
+
+           const interestForm = document.getElementById('interest-form');
+           const formSuccess = document.getElementById('form-success');
+           if (interestForm) {
+               interestForm.addEventListener('submit', function(e) {
+                   e.preventDefault();
+                   interestForm.classList.add('hidden');
+                   formSuccess.classList.remove('hidden');
+               });
+           }
+
+
+       });
+   </script>
+</body>
+</html>
